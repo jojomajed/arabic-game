@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جيبردي اللغة العربية</title>
+<meta name="claude:search" content="لعبة مسابقات عربية بأسلوب جيبردي عن اللغة العربية والتنوع الثقافي. أربعة أعمدة (خمني الشاعر، اكملي البيت الشعري، اعربي الكلمة، ابحثي عن الزوج المشابه) بخمسة مستويات نقاط، مؤقت 60 ثانية، وأربعة فرق. تصميم أزرق وذهبي مناسب للسبورة الذكية والجوال.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#e9e4d9;--bg2:#f6f2e8;--panel:#f8f4ea;--cell:#5c4733;--cellh:#7a5f45;--cellt:#f3d6a4;--ink:#2b2118;--mute:#7a6a58;--gold:#a8613a;--line:#d3c8b3;--ok:#4f8a5b;--bad:#a8453b;--used:#d9d1be;--modal:#f8f4ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+body{background:radial-gradient(circle at 50% -10%,var(--bg2),var(--bg));min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.hide{display:none!important}
+#welcome{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{max-width:720px;width:100%;background:var(--panel);border:2px solid var(--gold);border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 10px 40px #0004}
+.card svg{width:120px;height:120px}
+.card::before{content:"";display:block;height:14px;border-radius:8px;margin:-12px 0 18px;background:linear-gradient(90deg,#9a6258 0 20%,#f3d6a4 20% 40%,#dc986f 40% 60%,#b9bba6 60% 80%,#1b1b1b 80%)}
+.card h1{margin:12px 0 4px;font-size:clamp(1.5rem,4vw,2.3rem);color:var(--gold);line-height:1.5}
+.card p{line-height:1.9;font-size:1.1rem;margin:8px 0}
+.warn{display:inline-block;background:#d23b3b22;border:1px solid var(--bad);padding:6px 16px;border-radius:12px;font-weight:700}
+.go{margin-top:16px;background:linear-gradient(#e8b07c,#dc986f);color:#2b2118;font-weight:900;font-size:1.4rem;padding:14px 48px;border-radius:50px;box-shadow:0 4px 0 #9a6258;transition:transform .15s}
+.go:hover{transform:translateY(-2px)}
+#game{padding:10px;max-width:1300px;margin:auto}
+#teams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.team{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;transition:.2s}
+.team.on{border-color:var(--gold);box-shadow:0 0 14px var(--gold);transform:translateY(-2px)}
+.team .n{font-weight:700;font-size:.95rem;cursor:pointer;display:block;width:100%;background:none;color:var(--ink)}
+.team .s{font-size:1.8rem;font-weight:900;color:var(--gold)}
+.team .b{display:flex;gap:6px;justify-content:center}
+.pm{width:40px;height:34px;border-radius:10px;font-weight:900;font-size:1.2rem;background:var(--cell);color:#fff}
+.turn{font-size:.75rem;color:var(--mute)}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hd small{display:block;font-weight:400;font-size:.7em;color:#ffe9a8;margin-top:4px;line-height:1.5}.hd>div{display:flex;flex-direction:column}.hd{background:linear-gradient(var(--cellh),var(--cell));color:#fff;border-radius:12px;padding:14px 6px;text-align:center;font-weight:900;font-size:clamp(.85rem,2vw,1.35rem);display:flex;align-items:center;justify-content:center;border-bottom:4px solid var(--gold);min-height:64px}
+.pt{background:var(--cell);color:var(--cellt);border-radius:12px;font-weight:900;font-size:clamp(1.4rem,4vw,2.6rem);padding:clamp(14px,3.2vw,32px) 4px;border:2px solid transparent;transition:.15s}
+.pt:hover{background:var(--cellh);border-color:var(--gold);box-shadow:0 0 18px #dc986f99;transform:scale(1.03)}
+.pt.used{background:var(--used);color:transparent;pointer-events:none;border-color:var(--line);box-shadow:none;transform:none}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.sm{background:var(--panel);border:1px solid var(--gold);padding:8px 18px;border-radius:12px;font-weight:700;color:var(--ink)}
+.sm.sure{background:var(--bad);color:#fff}
+#modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;z-index:5;overflow:auto}
+.box{background:var(--modal);border:2px solid var(--gold);border-radius:22px;max-width:860px;width:100%;padding:20px;max-height:100%;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{padding:4px 16px;border-radius:20px;font-weight:900;color:#fff}
+.d-e{background:#6f8f68}.d-m{background:#c98a3f}.d-h{background:#9a4a40}
+.tm{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.tm i{display:block;height:100%;background:var(--ok);width:100%;transition:width 1s linear,background .3s}
+.tm.low i{background:var(--bad)}
+.clock{font-size:2rem;font-weight:900;text-align:center}
+.clock.low{color:var(--bad);animation:p .6s infinite alternate}
+@keyframes p{to{transform:scale(1.2)}}
+.q{font-size:clamp(1.2rem,3vw,1.8rem);line-height:2;text-align:center;font-weight:700;margin:10px 0;padding:12px;background:var(--panel);border-radius:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.op{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;font-size:clamp(1rem,2.4vw,1.3rem);text-align:right;line-height:1.7;color:var(--ink)}
+.op:hover{border-color:var(--gold)}
+.op b{color:var(--gold);margin-inline-end:8px}
+.op.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.op.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.op:disabled{cursor:default}
+#msg{text-align:center;font-size:1.3rem;font-weight:900;min-height:2em;margin:8px 0}
+.aw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.aw div{background:var(--panel);border-radius:12px;padding:6px;text-align:center;font-size:.85rem}
+.aw .b{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.aw .pm{width:44px;height:34px;font-size:.9rem}
+.aw .m{background:var(--bad)}.aw .p{background:var(--ok)}
+.back{display:block;margin:10px auto 0;background:linear-gradient(#e8b07c,#dc986f);color:#2b2118;font-weight:900;padding:10px 34px;border-radius:40px}
+@media(max-width:640px){#teams{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}.aw{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<section id="welcome">
+ <div class="card">
+  <svg viewBox="0 0 120 120" aria-label="شعار اللغة العربية">
+   <polygon points="60,4 74,20 96,14 98,36 116,46 104,64 116,82 96,88 94,108 72,102 60,116 48,102 26,108 24,88 4,82 16,64 4,46 24,36 26,14 46,20" fill="#5c4733" stroke="#dc986f" stroke-width="3"/>
+   <circle cx="60" cy="60" r="38" fill="none" stroke="#dc986f" stroke-width="2"/>
+   <text x="60" y="80" text-anchor="middle" font-size="64" font-weight="900" fill="#f3d6a4" font-family="Cairo,Amiri,serif">ع</text>
+  </svg>
+  <h1>اللغة العربية والتنوع الثقافي: الاحتفاء بالحوار والتفاهم</h1>
+  <p>تتنافس أربعة فرق ثنائية على لوحة من أربعة أعمدة، في كل عمود خمسة مستويات من 100 إلى 500 نقطة. اختاري خانة، واقرئي السؤال، ثم اختاري الإجابة الصحيحة من بين الخيارات، وتُمنح النقاط للفريق الفائز.</p>
+  <p class="warn">مدة الإجابة دقيقة واحدة (60 ثانية) لكل سؤال</p><br>
+  <button class="go" id="start">ابدأ اللعبة</button>
+ </div>
+</section>
+<main id="game" class="hide">
+ <div id="teams"></div>
+ <div id="board"></div>
+ <div class="bar"><button class="sm" id="reset">إعادة ضبط اللعبة</button></div>
+</main>
+<div id="modal" class="hide" role="dialog" aria-modal="true">
+ <div class="box">
+  <div class="top"><span class="badge" id="diff"></span><b id="cat"></b><b id="pts" style="color:var(--gold)"></b></div>
+  <div class="tm" id="tm"><i id="fill"></i></div>
+  <div class="clock" id="clock">60</div>
+  <div class="bar" style="margin:0 0 6px"><button class="sm" id="pause">إيقاف مؤقت</button><button class="sm" id="rst">إعادة الضبط</button></div>
+  <div class="q" id="qt"></div>
+  <div class="opts" id="opts"></div>
+  <div id="msg"></div>
+  <div class="aw" id="aw"></div>
+  <button class="back" id="back">العودة للوحة</button>
+ </div>
+</div>
+<script>
+var TEAMS=["أولى أول - ثاني أول","أولى ثاني - ثاني ثاني","أولى ثالث - ثاني ثالث","ثاني رابع - ثاني خامس"];
+var PTS=[100,200,300,400,500],L=["أ","ب","ج","د"];
+var CATS=[
+{n:"خمني الشاعر",d:"أسئلة متدرجة الصعوبة: تعرّفي على الشاعر من بيته",q:[
+["«إذا الشعبُ يوماً أراد الحياةَ ... فلا بد أن يستجيبَ القدر»",["إيليا أبو ماضي","أبو القاسم الشابي","محمود درويش","نزار قباني"],1],
+["«قفا نبكِ من ذكرى حبيبٍ ومنزلِ ... بسِقطِ اللِّوى بين الدَّخولِ فحَومَلِ»",["طرفة بن العبد","زهير بن أبي سلمى","امرؤ القيس","لبيد بن ربيعة"],2],
+["«إذا غامرتُ في شرفٍ مرومِ ... فلا تقنع بما دون النجومِ»",["المتنبي","أبو تمام","عنترة بن شداد","امرؤ القيس"],0],
+["«بلادي وإن جارت عليّ عزيزةٌ ... وأهلي وإن ضنّوا عليّ كرامُ»",["أحمد شوقي","محمد بن لعبون","علي الجارم","حافظ إبراهيم"],0],
+["«ألا ليت الشباب يعود يوماً ... فأخبره بما فعل المشيبُ»",["البحتري","أبو العتاهية","ابن الرومي","الفرزدق"],1]]},
+{n:"اكملي البيت الشعري",d:"أسئلة متدرجة الصعوبة: أكملي البيت الناقص",q:[
+["«العلمُ يبني بيوتاً لا عمادَ لها ... ___________________»",["والجهلُ يهدمُ بيتَ العزِّ والكرمِ","والمالُ يرفعُ أقواماً بلا حسبِ","والسيفُ يقطعُ ما لم يقطعهُ قلمُ","والعدلُ يحفظُ للأوطانِ هيبتَها"],1],
+["«لا تحسبنّ المجدَ تمراً أنتَ آكلُه ... ___________________»",["لن تبلغَ المجدَ حتى تلعقَ الصبرا","فالحظُّ يرفعُ أقواماً ويُرديهم","إنّ المعاليَ تحتاجُ إلى شرفِ","ما كلُّ مَن طلبَ العلياءَ أدركها"],0],
+["«ومن يتهيّب صعودَ الجبالِ ... ___________________»",["يظلُّ أسيراً لخوفِ الزلل","يعش أبد الدهرِ بين الحُفَر","يلاقِ من الدهرِ ما لا يُطاق","يضيعُ على الدربِ قبل السفر"],1],
+["«تجري الرياحُ كما تجري سفينتُنا ... ___________________»",["نحن الرياحُ ونحن البحرُ والسفنُ","والبحرُ يمضي بنا في الليلِ معتكراً","ما دام في العمرِ آمالٌ نُعلّقها","إنّ السماءَ على مَن عاشَ تبتسمُ"],0],
+["«إلى كم ذا التواني في المعالي ... ___________________»",["وكم يرضى الفتى بذلِّ عيشٍ","وكم ترجو البقاءَ بلا معادِ","وعمرُ المرءِ يمضي كالسحابِ","ألم تعلمْ بأنّ الوقتَ فانِ"],1]]},
+{n:"اعربي الكلمة",d:"أسئلة متدرجة الصعوبة في إعراب الكلمات",q:[
+["في جملة: «قرأَ الطالبُ الكتابَ» — إعراب الكتابَ:",["فاعل مرفوع","مفعول به منصوب وعلامة نصبه الفتحة","نائب فاعل مرفوع","خبر مرفوع"],1],
+["في جملة: «إنّ الصبرَ مفتاحُ الفرجِ» — إعراب الصبرَ:",["اسم إن منصوب وعلامة نصبه الفتحة","خبر إن مرفوع","مبتدأ منصوب","بدل منصوب"],0],
+["في جملة: «العلماءُ ورثةُ الأنبياءِ» — إعراب ورثةُ:",["نعت مرفوع","مبتدأ ثانٍ مرفوع","خبر مرفوع وعلامة رفعه الضمة","مضاف إليه مجرور"],2],
+["في جملة: «لم يُقصّرْ المجتهدُ» — إعراب يُقصّرْ:",["فعل مضارع مرفوع","فعل مضارع منصوب","فعل مضارع مجزوم وعلامة جزمه السكون","فعل ماضٍ مبني"],2],
+["في جملة: «جاءَ الطالبُ مبتسماً» — إعراب مبتسماً:",["تمييز منصوب","مفعول لأجله منصوب","حال منصوبة"],2]]},
+{n:"ابحثي عن الزوج المشابه",d:"أسئلة متدرجة الصعوبة: ابحثي عن الزوج المشابه",q:[
+["ابحثي عن الزوج المشابه للعلاقة: «طبيب : مستشفى»",["سائق : مطبخ","معلم : مدرسة","خباز : مكتبة","طالب : مستشفى"],1],
+["ابحثي عن الزوج المشابه للعلاقة: «قلم : كتابة»",["سكين : قطع","باب : نافذة","كتاب : ورق","مطر : شمس"],0],
+["ابحثي عن الزوج المشابه للعلاقة: «صغير : كبير»",["جميل : رائع","كتاب : قارئ","سريع : بطيء","ماء : نهر"],2],
+["ابحثي عن الزوج المشابه للعلاقة: «شاعر : ديوان»",["رسام : ريشة","نجار : خشب","مغنٍّ : مسرح","كاتب : كتاب"],3],
+["ابحثي عن الزوج المشابه للعلاقة: «ورقة : شجرة»",["سائق : سيارة","وقود : سيارة","عجلة : سيارة","طريق : سيارة"],2]]}
+];
+var MSG=["أحسنتِ! إجابة موفقة 🌟","ما شاء الله، تفكير رائع!","بارك الله فيكم، استمروا!","إجابة صحيحة، عمل مميز!"];
+var $=function(i){return document.getElementById(i)};
+var score=[0,0,0,0],cur=0,used={},open=null,t=60,iv=null,paused=false,answered=false;
+function lvl(i){return i<2?["سهل","d-e"]:i==2?["متوسط الصعوبة","d-m"]:["صعب","d-h"]}
+function drawTeams(){
+ $("teams").innerHTML=TEAMS.map(function(n,i){return '<div class="team'+(i==cur?' on':'')+'"><button class="n" data-t="'+i+'">'+n+'</button><div class="s">'+score[i]+'</div><div class="b"><button class="pm" data-a="'+i+'" data-d="-100">−</button><button class="pm" data-a="'+i+'" data-d="100">+</button></div><div class="turn">'+(i==cur?'● دورهم الآن':'&nbsp;')+'</div></div>'}).join("")}
+function drawBoard(){
+ var h=CATS.map(function(c){return '<div class="hd"><div>'+c.n+'<small>'+c.d+'</small></div></div>'}).join("");
+ for(var r=0;r<5;r++)for(var c=0;c<4;c++){var k=c+"-"+r;h+='<button class="pt'+(used[k]?' used':'')+'" data-c="'+c+'" data-r="'+r+'">'+PTS[r]+'</button>'}
+ $("board").innerHTML=h}
+$("teams").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t!==undefined)cur=+b.dataset.t;
+ else if(b.dataset.a!==undefined)score[+b.dataset.a]+=+b.dataset.d;
+ drawTeams()};
+$("board").onclick=function(e){var b=e.target.closest(".pt");if(b&&!b.classList.contains("used"))openQ(+b.dataset.c,+b.dataset.r)};
+function tick(){
+ $("clock").textContent=t;$("fill").style.width=(t/60*100)+"%";
+ var low=t<=10;$("clock").classList.toggle("low",low);$("tm").classList.toggle("low",low)}
+function run(){clearInterval(iv);iv=setInterval(function(){if(paused||answered)return;t--;tick();if(t<=0){clearInterval(iv);timeUp()}},1000)}
+function timeUp(){answered=true;var q=CATS[open.c].q[open.r];$("msg").textContent="⏰ انتهى الوقت!";
+ if(q){document.querySelectorAll(".op")[q[2]].classList.add("ok");document.querySelectorAll(".op").forEach(function(o){o.disabled=true})}}
+function openQ(c,r){
+ open={c:c,r:r};var q=CATS[c].q[r],d=lvl(r);
+ $("diff").textContent=d[0];$("diff").className="badge "+d[1];
+ $("cat").textContent=CATS[c].n;$("pts").textContent=PTS[r]+" نقطة";
+ $("msg").textContent="";answered=false;paused=false;$("pause").textContent="إيقاف مؤقت";
+ if(q){$("qt").textContent=q[0];
+  $("opts").innerHTML=q[1].map(function(o,i){return '<button class="op" data-i="'+i+'"><b>'+L[i]+')</b>'+o+'</button>'}).join("")}
+ else{$("qt").textContent="لم يُضف سؤال لهذه الخانة بعد. يمكنكم منح النقاط يدوياً.";$("opts").innerHTML=""}
+ $("aw").innerHTML=TEAMS.map(function(n,i){return '<div>'+n+'<div class="b"><button class="pm m" data-a="'+i+'" data-d="-'+PTS[r]+'">−'+PTS[r]+'</button><button class="pm p" data-a="'+i+'" data-d="'+PTS[r]+'">+'+PTS[r]+'</button></div></div>'}).join("");
+ t=60;tick();$("modal").classList.remove("hide");if(q)run();else{clearInterval(iv)}}
+$("opts").onclick=function(e){var b=e.target.closest(".op");if(!b||answered)return;
+ answered=true;clearInterval(iv);var q=CATS[open.c].q[open.r],i=+b.dataset.i,all=document.querySelectorAll(".op");
+ all.forEach(function(o){o.disabled=true});
+ if(i==q[2]){b.classList.add("ok");$("msg").textContent=MSG[Math.floor(Math.random()*MSG.length)]}
+ else{b.classList.add("no");all[q[2]].classList.add("ok");$("msg").textContent="إجابة غير صحيحة، الصحيحة باللون الأخضر"}};
+$("aw").onclick=function(e){var b=e.target.closest("button");if(!b)return;score[+b.dataset.a]+=+b.dataset.d;drawTeams()};
+$("pause").onclick=function(){if(answered)return;paused=!paused;this.textContent=paused?"متابعة":"إيقاف مؤقت"};
+$("rst").onclick=function(){if(!CATS[open.c].q[open.r])return;t=60;paused=false;answered=false;$("pause").textContent="إيقاف مؤقت";
+ $("msg").textContent="";document.querySelectorAll(".op").forEach(function(o){o.disabled=false;o.classList.remove("ok","no")});tick();run()};
+$("back").onclick=function(){clearInterval(iv);used[open.c+"-"+open.r]=1;open=null;$("modal").classList.add("hide");drawBoard()};
+var sure=false,st;
+$("reset").onclick=function(){var b=this;if(!sure){sure=true;b.textContent="اضغطي مرة أخرى للتأكيد";b.classList.add("sure");st=setTimeout(rs,3000);return}
+ clearTimeout(st);score=[0,0,0,0];used={};cur=0;rs();drawTeams();drawBoard()};
+function rs(){sure=false;$("reset").textContent="إعادة ضبط اللعبة";$("reset").classList.remove("sure")}
+$("start").onclick=function(){$("welcome").classList.add("hide");$("game").classList.remove("hide");drawTeams();drawBoard()};
+</script>
+</body>
+</html>
